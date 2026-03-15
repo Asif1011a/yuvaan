@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Intelli-Credit API",
+    "description": "API collection for Intelli-Credit backend testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "Create Case",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyName\": \"Test Corp Ltd\",\n  \"loanAmount\": 5000000,\n  \"purpose\": \"Working capital expansion\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/cases",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases"]
+        }
+      }
+    },
+    {
+      "name": "Get All Cases",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/cases",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases"]
+        }
+      }
+    },
+    {
+      "name": "Upload Documents",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "documents", "type": "file", "src": []}
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/cases/:caseId/upload",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases", ":caseId", "upload"],
+          "variable": [{"key": "caseId", "value": ""}]
+        }
+      }
+    },
+    {
+      "name": "Ingest Data",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/cases/:caseId/ingest",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases", ":caseId", "ingest"],
+          "variable": [{"key": "caseId", "value": ""}]
+        }
+      }
+    },
+    {
+      "name": "Conduct Research",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"industry\": \"Manufacturing\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/cases/:caseId/research",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases", ":caseId", "research"],
+          "variable": [{"key": "caseId", "value": ""}]
+        }
+      }
+    },
+    {
+      "name": "Calculate Risk Score",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dueDiligenceNotes\": \"Analyst notes here\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/cases/:caseId/score",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases", ":caseId", "score"],
+          "variable": [{"key": "caseId", "value": ""}]
+        }
+      }
+    },
+    {
+      "name": "Generate CAM",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/cases/:caseId/cam",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "cases", ":caseId", "cam"],
+          "variable": [{"key": "caseId", "value": ""}]
+        }
+      }
+    }
+  ]
+}

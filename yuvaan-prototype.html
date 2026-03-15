@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelli-Credit — AI Credit Appraisal Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f2eb;
+    --cream: #ede9df;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --red: #c0392b;
+    --green: #1a6b3c;
+    --amber: #d47c0f;
+    --blue: #1a3a5c;
+    --border: #d4cfc4;
+    --muted: #7a7568;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    letter-spacing: 1px;
+  }
+
+  .header-right {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+  }
+
+  /* HERO STRIP */
+  .hero-strip {
+    background: var(--blue);
+    color: white;
+    padding: 48px 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-strip::before {
+    content: 'CREDIT APPRAISAL ENGINE';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.08);
+    white-space: nowrap;
+  }
+
+  .hero-strip h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.1;
+    max-width: 600px;
+    margin-bottom: 12px;
+  }
+
+  .hero-strip h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .hero-strip p {
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    font-weight: 300;
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  /* PROGRESS STEPS */
+  .steps-bar {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+  }
+
+  .step {
+    padding: 16px 24px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+  }
+
+  .step.active {
+    color: var(--ink);
+    border-bottom-color: var(--gold);
+    font-weight: 500;
+  }
+
+  .step.done {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+
+  .step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .step.active .step-num { background: var(--gold); color: var(--ink); }
+  .step.done .step-num { background: var(--green); color: white; }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    min-height: calc(100vh - 180px);
+  }
+
+  .content-area {
+    padding: 40px 48px;
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar {
+    padding: 32px 28px;
+    background: var(--cream);
+  }
+
+  /* PANELS */
+  .panel {
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+
+  .panel-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .upload-card {
+    border: 1.5px dashed var(--border);
+    border-radius: 2px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: white;
+  }
+
+  .upload-card:hover {
+    border-color: var(--gold);
+    background: #fffdf7;
+  }
+
+  .upload-card.uploaded {
+    border-style: solid;
+    border-color: var(--green);
+    background: #f0f8f3;
+  }
+
+  .upload-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .upload-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .upload-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .upload-status {
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 500;
+    margin-top: 6px;
+    display: none;
+  }
+
+  .upload-card.uploaded .upload-status { display: block; }
+
+  input[type="file"] { display: none; }
+
+  /* COMPANY INPUT */
+  .field-group {
+    margin-bottom: 20px;
+  }
+
+  .field-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+    font-weight: 500;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: white;
+    color: var(--ink);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    padding: 14px 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover { background: var(--blue); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .btn-gold:hover { background: #b8943e; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+
+  .btn-outline:hover { background: var(--ink); color: var(--paper); }
+
+  /* PROCESSING ANIMATION */
+  .processing-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 32px;
+    border-radius: 2px;
+    margin: 24px 0;
+    display: none;
+  }
+
+  .processing-box.active { display: block; }
+
+  .processing-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .process-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    transition: color 0.3s;
+  }
+
+  .process-step.done { color: rgba(255,255,255,0.9); }
+  .process-step.active { color: var(--gold); }
+
+  .ps-icon { font-size: 16px; width: 24px; text-align: center; }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(201,168,76,0.3);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+
+  .process-step.active .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* METRICS GRID */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .metric-card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 18px 16px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+  }
+
+  .metric-card.positive::before { background: var(--green); }
+  .metric-card.warning::before { background: var(--amber); }
+  .metric-card.danger::before { background: var(--red); }
+
+  .metric-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* FIVE C SCORES */
+  .five-c-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .c-card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 20px 12px 16px;
+    text-align: center;
+    border-radius: 2px;
+  }
+
+  .c-letter {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .c-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .c-score-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .c-score-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .c-score-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .score-high { background: var(--green); color: var(--green); }
+  .score-mid { background: var(--amber); color: var(--amber); }
+  .score-low { background: var(--red); color: var(--red); }
+
+  /* RISK FLAGS */
+  .risk-flags {
+    margin-bottom: 28px;
+  }
+
+  .risk-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .flag {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-left: 3px solid transparent;
+  }
+
+  .flag.red { background: #fdf0ef; border-left-color: var(--red); }
+  .flag.amber { background: #fdf6ec; border-left-color: var(--amber); }
+  .flag.green { background: #eef7f2; border-left-color: var(--green); }
+
+  .flag-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .flag-text strong { display: block; font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .flag-text span { color: var(--muted); font-size: 12px; }
+
+  /* DECISION BOX */
+  .decision-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 32px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .decision-box::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.08);
+  }
+
+  .decision-verdict {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .decision-amount {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+
+  .decision-reason {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  /* NEWS RESULTS */
+  .news-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .news-source {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .news-headline {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .news-snippet {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .news-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    border-radius: 1px;
+    margin-top: 6px;
+  }
+
+  .tag-risk { background: #fdf0ef; color: var(--red); }
+  .tag-neutral { background: var(--cream); color: var(--muted); }
+  .tag-positive { background: #eef7f2; color: var(--green); }
+
+  /* SIDEBAR */
+  .sidebar-section {
+    margin-bottom: 32px;
+  }
+
+  .sidebar-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .company-profile {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 2px;
+  }
+
+  .company-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .company-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .profile-row:last-child { border-bottom: none; }
+  .profile-key { color: var(--muted); font-weight: 300; }
+  .profile-val { font-weight: 500; font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+
+  .overall-score-ring {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+
+  .score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: conic-gradient(var(--amber) 0% 62%, var(--border) 62% 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    position: relative;
+  }
+
+  .score-circle-inner {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-big {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .score-grade {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--amber);
+    margin-bottom: 4px;
+  }
+
+  .score-desc {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* QUALITATIVE NOTES */
+  .notes-area {
+    margin-bottom: 16px;
+  }
+
+  .note-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    margin: 4px 4px 4px 0;
+    border-radius: 1px;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .note-tag:hover { background: var(--gold-light); border-color: var(--gold); }
+
+  /* CAM PREVIEW */
+  .cam-preview {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .cam-header {
+    text-align: center;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+
+  .cam-bank-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .cam-doc-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .cam-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cam-section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--blue);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .cam-section p { color: #3a3a3a; font-size: 12px; line-height: 1.7; }
+
+  .cam-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .cam-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 12px;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .cam-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  .cam-table tr:nth-child(even) td { background: var(--cream); }
+
+  .verdict-stamp {
+    text-align: center;
+    padding: 20px;
+    background: #eef7f2;
+    border: 2px solid var(--green);
+    margin-top: 20px;
+  }
+
+  .verdict-stamp-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+
+  .verdict-stamp-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* TOOLTIP / EXPLAINER */
+  .explainer-box {
+    background: var(--blue);
+    color: white;
+    padding: 20px 24px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .explainer-box strong {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* ALERTS */
+  .alert {
+    padding: 14px 18px;
+    border-radius: 2px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+
+  .alert-info { background: #eef3f8; border-left: 3px solid var(--blue); color: var(--blue); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    background: var(--cream);
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--border);
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.5s ease;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-top: 1px solid var(--border); }
+    .five-c-grid { grid-template-columns: repeat(3, 1fr); }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    ⬡ Intelli-Credit
+    <span class="logo-badge">AI ENGINE</span>
+  </div>
+  <div class="header-right">CORPORATE CREDIT APPRAISAL SYSTEM &nbsp;|&nbsp; v1.0</div>
+</header>
+
+<!-- HERO -->
+<div class="hero-strip">
+  <h1>AI-Powered <em>Credit</em><br>Appraisal Engine</h1>
+  <p>Automating end-to-end preparation of Credit Appraisal Memos for Indian corporate lending — from raw documents to final recommendation in minutes.</p>
+</div>
+
+<!-- STEPS BAR -->
+<div class="steps-bar">
+  <div class="step active" onclick="goToStep(1)" id="step-tab-1">
+    <span class="step-num">1</span> DATA INGESTOR
+  </div>
+  <div class="step" onclick="goToStep(2)" id="step-tab-2">
+    <span class="step-num">2</span> RESEARCH AGENT
+  </div>
+  <div class="step" onclick="goToStep(3)" id="step-tab-3">
+    <span class="step-num">3</span> RISK SCORING
+  </div>
+  <div class="step" onclick="goToStep(4)" id="step-tab-4">
+    <span class="step-num">4</span> CAM OUTPUT
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+  <div class="content-area">
+
+    <!-- PANEL 1: DATA INGESTOR -->
+    <div class="panel active" id="panel-1">
+      <div class="section-header">
+        <div>
+          <div class="panel-title">Data Ingestor</div>
+          <div class="panel-subtitle">Upload documents and enter company details. The engine will parse and extract key financial data.</div>
+        </div>
+        <span class="section-tag">PILLAR 01</span>
+      </div>
+
+      <div class="alert alert-info">
+        ℹ️ &nbsp;Supported: Annual Reports (PDF), GST Summary (PDF/CSV), Bank Statements (CSV), ITR documents (PDF)
+      </div>
+
+      <div class="upload-grid">
+        <label class="upload-card" for="upload-ar" id="card-ar">
+          <input type="file" id="upload-ar" accept=".pdf" onchange="markUploaded('card-ar','ar-status','ar-name',this)">
+          <span class="upload-icon">📄</span>
+          <div class="upload-label">ANNUAL REPORT</div>
+          <div class="upload-hint">PDF — Balance sheet, P&L, notes</div>
+          <div class="upload-status" id="ar-status">✓ Uploaded</div>
+        </label>
+        <label class="upload-card" for="upload-gst" id="card-gst">
+          <input type="file" id="upload-gst" onchange="markUploaded('card-gst','gst-status','gst-name',this)">
+          <span class="upload-icon">🧾</span>
+          <div class="upload-label">GST RETURNS</div>
+          <div class="upload-hint">GSTR-3B vs 2A summary</div>
+          <div class="upload-status" id="gst-status">✓ Uploaded</div>
+        </label>
+        <label class="upload-card" for="upload-bs" id="card-bs">
+          <input type="file" id="upload-bs" onchange="markUploaded('card-bs','bs-status','bs-name',this)">
+          <span class="upload-icon">🏦</span>
+          <div class="upload-label">BANK STATEMENTS</div>
+          <div class="upload-hint">12-month CSV or PDF</div>
+          <div class="upload-status" id="bs-status">✓ Uploaded</div>
+        </label>
+        <label class="upload-card" for="upload-itr" id="card-itr">
+          <input type="file" id="upload-itr" onchange="markUploaded('card-itr','itr-status','itr-name',this)">
+          <span class="upload-icon">📊</span>
+          <div class="upload-label">ITR FILING</div>
+          <div class="upload-hint">Last 3 years preferred</div>
+          <div class="upload-status" id="itr-status">✓ Uploaded</div>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="margin-bottom:24px;">
+        <div class="panel-title" style="font-size:18px;margin-bottom:4px;">Company Details</div>
+        <div class="panel-subtitle" style="margin-bottom:20px;">Enter borrower information for secondary research and profiling.</div>
+
+        <div class="field-row" style="margin-bottom:16px;">
+          <div class="field-group">
+            <label class="field-label">COMPANY NAME *</label>
+            <input type="text" id="co-name" placeholder="e.g. Aditya Birla Fashion Ltd." value="Rajesh Textiles Pvt. Ltd.">
+          </div>
+          <div class="field-group">
+            <label class="field-label">CIN / PAN</label>
+            <input type="text" id="co-cin" placeholder="U17100MH2010PTC..." value="U17100MH2010PTC204891">
+          </div>
+        </div>
+        <div class="field-row" style="margin-bottom:16px;">
+          <div class="field-group">
+            <label class="field-label">SECTOR / INDUSTRY</label>
+            <select id="co-sector">
+              <option>Textiles & Apparel</option>
+              <option>Real Estate</option>
+              <option>NBFC / Financial Services</option>
+              <option>Manufacturing</option>
+              <option>Pharmaceuticals</option>
+              <option>Infrastructure</option>
+              <option>Agribusiness</option>
+              <option>IT / Technology</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">LOAN AMOUNT REQUESTED (₹ CR)</label>
+            <input type="number" id="loan-amt" placeholder="50" value="50">
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">PROMOTER NAMES (comma-separated)</label>
+          <input type="text" id="promoters" placeholder="Rajesh Kumar, Suresh Kumar" value="Rajesh Kumar, Suresh Kumar Gupta">
+        </div>
+      </div>
+
+      <div class="processing-box" id="processing-box">
+        <div class="processing-title">◈ AI ENGINE RUNNING</div>
+        <div class="process-step done" id="ps1"><span class="ps-icon">✓</span> Extracting text from PDF documents</div>
+        <div class="process-step done" id="ps2"><span class="ps-icon">✓</span> Parsing financial tables — Balance Sheet, P&L</div>
+        <div class="process-step active" id="ps3"><span class="ps-icon"><div class="spinner"></div></span> Cross-referencing GST 3B vs 2A filings <span style="color:rgba(255,255,255,0.3);margin-left:auto;font-family:'IBM Plex Mono';font-size:11px">checking circular trading patterns...</span></div>
+        <div class="process-step" id="ps4"><span class="ps-icon">○</span> Analysing bank statement cash flows</div>
+        <div class="process-step" id="ps5"><span class="ps-icon">○</span> Running NLP on auditor remarks & notes to accounts</div>
+        <div class="process-step" id="ps6"><span class="ps-icon">○</span> Computing financial ratios — DSCR, ICR, leverage</div>
+        <div class="progress-bar-wrap" style="margin-top:20px;">
+          <div class="progress-bar-fill" id="progress-fill" style="width:40%"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="runIngestor()" id="ingest-btn">
+        ▶ &nbsp;RUN DATA INGESTOR
+      </button>
+    </div>
+
+    <!-- PANEL 2: RESEARCH AGENT -->
+    <div class="panel" id="panel-2">
+      <div class="section-header">
+        <div>
+          <div class="panel-title">Research Agent</div>
+          <div class="panel-subtitle">Secondary web research + primary due diligence input from your credit officer.</div>
+        </div>
+        <span class="section-tag">PILLAR 02</span>
+      </div>
+
+      <div style="margin-bottom:28px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:12px;">SECONDARY RESEARCH — LIVE WEB FINDINGS</div>
+
+        <div class="news-item">
+          <div class="news-source">ECONOMIC TIMES — 14 JAN 2025</div>
+          <div class="news-headline">Rajesh Textiles faces GST dept scrutiny over ₹12Cr input credit mismatch</div>
+          <div class="news-snippet">The Surat-based textile manufacturer is under investigation by the GST department for alleged discrepancies between GSTR-2A claims and actual supplier filings for FY2023-24.</div>
+          <span class="news-tag tag-risk">⚠ HIGH RISK</span>
+        </div>
+
+        <div class="news-item">
+          <div class="news-source">BUSINESS STANDARD — 3 MAR 2025</div>
+          <div class="news-headline">Indian textile sector sees 8% demand contraction amid global slowdown</div>
+          <div class="news-snippet">Export-focused textile firms in Gujarat and Maharashtra are reporting order book declines as US and EU buyers cut discretionary spending. RBI has flagged the sector for enhanced monitoring.</div>
+          <span class="news-tag tag-risk">⚠ SECTOR RISK</span>
+        </div>
+
+        <div class="news-item">
+          <div class="news-source">MCA21 PORTAL — FILING DATA</div>
+          <div class="news-headline">Director Suresh Kumar Gupta — Previous directorship at defunct firm</div>
+          <div class="news-snippet">MCA filings reveal promoter Suresh Kumar Gupta held directorship at Gupta Synthetics Pvt. Ltd., which was struck off in 2021 with ₹4.2Cr in unpaid dues to MSME creditors.</div>
+          <span class="news-tag tag-risk">⚠ CHARACTER RISK</span>
+        </div>
+
+        <div class="news-item">
+          <div class="news-source">ECOURTS PORTAL — CASE SEARCH</div>
+          <div class="news-headline">2 active civil cases — Rajesh Textiles Pvt. Ltd. (Surat District Court)</div>
+          <div class="news-snippet">Case 1: Vendor payment dispute ₹85L (Filed 2023). Case 2: Labour tribunal case — unpaid provident fund contributions (Filed 2024). Both cases pending.</div>
+          <span class="news-tag tag-risk">⚠ LITIGATION RISK</span>
+        </div>
+
+        <div class="news-item">
+          <div class="news-source">CIBIL COMMERCIAL — BUREAU REPORT</div>
+          <div class="news-headline">CIBIL Rank: 4 / CMR: Moderate Risk</div>
+          <div class="news-snippet">Company has 2 existing loan facilities totalling ₹28Cr outstanding. No NPA history. One instance of 30-day delay in repayment (Q3 FY24). CIBIL Commercial Rank 4 out of 10.</div>
+          <span class="news-tag tag-neutral">ℹ MODERATE</span>
+        </div>
+
+        <div class="news-item">
+          <div class="news-source">GST PORTAL CROSS-CHECK</div>
+          <div class="news-headline">GST compliance — Turnover declared vs bank deposits: variance detected</div>
+          <div class="news-snippet">GSTR-3B declared turnover: ₹142Cr. Bank statement credits: ₹118Cr. Unexplained gap of ₹24Cr (16.9%) — potential revenue inflation or off-banking transactions.</div>
+          <span class="news-tag tag-risk">⚠ FRAUD SIGNAL</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">PRIMARY INSIGHTS — CREDIT OFFICER INPUT</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px;font-weight:300;">Add qualitative observations from site visits, management interviews, or due diligence. The AI will adjust the risk score accordingly.</div>
+
+        <div class="notes-area">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Quick add common observations:</div>
+          <span class="note-tag" onclick="addNote('Factory operating at 40% capacity during site visit (June 2025)')">📍 Low capacity utilisation</span>
+          <span class="note-tag" onclick="addNote('MD was evasive when questioned about related-party transactions')">⚠ Evasive management</span>
+          <span class="note-tag" onclick="addNote('Strong order book — confirmed export orders for next 2 quarters')">✅ Strong order book</span>
+          <span class="note-tag" onclick="addNote('Machinery is outdated — 8-10 years old, no recent capex')">🔧 Outdated machinery</span>
+          <span class="note-tag" onclick="addNote('Excellent housekeeping and well-maintained facility observed')">🏭 Good facility condition</span>
+          <span class="note-tag" onclick="addNote('Promoter has significant personal assets — property in Mumbai worth ₹18Cr')">🏠 Strong personal collateral</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">DUE DILIGENCE NOTES</label>
+          <textarea id="dd-notes" placeholder="Enter site visit observations, management interview notes, or any qualitative findings...">Factory operating at 40% capacity during site visit (June 2025)
+MD was evasive when questioned about related-party transactions</textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToStep(3)">
+          ▶ &nbsp;COMPUTE RISK SCORE
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL 3: RISK SCORING -->
+    <div class="panel" id="panel-3">
+      <div class="section-header">
+        <div>
+          <div class="panel-title">Risk Scoring Engine</div>
+          <div class="panel-subtitle">Five Cs of Credit — weighted scoring model with full explainability.</div>
+        </div>
+        <span class="section-tag">PILLAR 03</span>
+      </div>
+
+      <div class="five-c-grid">
+        <div class="c-card">
+          <div class="c-letter" style="color:var(--red)">C</div>
+          <div class="c-name">CHARACTER</div>
+          <div class="c-score-bar"><div class="c-score-fill score-low" style="width:38%"></div></div>
+          <div class="c-score-num" style="color:var(--red)">38/100</div>
+        </div>
+        <div class="c-card">
+          <div class="c-letter" style="color:var(--amber)">C</div>
+          <div class="c-name">CAPACITY</div>
+          <div class="c-score-bar"><div class="c-score-fill score-mid" style="width:55%"></div></div>
+          <div class="c-score-num" style="color:var(--amber)">55/100</div>
+        </div>
+        <div class="c-card">
+          <div class="c-letter" style="color:var(--green)">C</div>
+          <div class="c-name">CAPITAL</div>
+          <div class="c-score-bar"><div class="c-score-fill score-high" style="width:72%"></div></div>
+          <div class="c-score-num" style="color:var(--green)">72/100</div>
+        </div>
+        <div class="c-card">
+          <div class="c-letter" style="color:var(--green)">C</div>
+          <div class="c-name">COLLATERAL</div>
+          <div class="c-score-bar"><div class="c-score-fill score-high" style="width:78%"></div></div>
+          <div class="c-score-num" style="color:var(--green)">78/100</div>
+        </div>
+        <div class="c-card">
+          <div class="c-letter" style="color:var(--red)">C</div>
+          <div class="c-name">CONDITIONS</div>
+          <div class="c-score-bar"><div class="c-score-fill score-low" style="width:35%"></div></div>
+          <div class="c-score-num" style="color:var(--red)">35/100</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card warning">
+          <div class="metric-label">DSCR</div>
+          <div class="metric-value">1.18x</div>
+          <div class="metric-sub">Minimum 1.25x preferred</div>
+        </div>
+        <div class="metric-card positive">
+          <div class="metric-label">NET WORTH</div>
+          <div class="metric-value">₹42Cr</div>
+          <div class="metric-sub">Strong equity base</div>
+        </div>
+        <div class="metric-card warning">
+          <div class="metric-label">DEBT/EQUITY</div>
+          <div class="metric-value">2.1x</div>
+          <div class="metric-sub">Elevated leverage</div>
+        </div>
+        <div class="metric-card positive">
+          <div class="metric-label">GST TURNOVER</div>
+          <div class="metric-value">₹142Cr</div>
+          <div class="metric-sub">FY2024-25</div>
+        </div>
+        <div class="metric-card danger">
+          <div class="metric-label">GST vs BANK GAP</div>
+          <div class="metric-value">16.9%</div>
+          <div class="metric-sub">Revenue inflation signal</div>
+        </div>
+        <div class="metric-card warning">
+          <div class="metric-label">CAPACITY UTIL.</div>
+          <div class="metric-value">40%</div>
+          <div class="metric-sub">Site visit — Jun 2025</div>
+        </div>
+      </div>
+
+      <div class="risk-flags">
+        <div class="risk-title">RISK FLAGS & SCORING BREAKDOWN</div>
+        <div class="flag red">
+          <span class="flag-icon">🚨</span>
+          <div class="flag-text">
+            <strong>GST Revenue Inflation — CRITICAL (-30 pts)</strong>
+            <span>GSTR-3B declared ₹142Cr vs bank deposits of ₹118Cr. Gap of ₹24Cr (16.9%) exceeds the 10% threshold indicating potential circular trading or off-banking revenue.</span>
+          </div>
+        </div>
+        <div class="flag red">
+          <span class="flag-icon">⚖️</span>
+          <div class="flag-text">
+            <strong>Active Litigation — HIGH RISK (-25 pts)</strong>
+            <span>2 active cases in Surat District Court. Vendor payment dispute (₹85L) and labour tribunal case. Combined contingent liability estimated at ₹1.5Cr+.</span>
+          </div>
+        </div>
+        <div class="flag red">
+          <span class="flag-icon">👤</span>
+          <div class="flag-text">
+            <strong>Promoter Character Risk — HIGH (-20 pts)</strong>
+            <span>Director Suresh Kumar Gupta previously associated with struck-off firm (Gupta Synthetics, 2021) with ₹4.2Cr unpaid MSME dues. Evasiveness noted in management interview.</span>
+          </div>
+        </div>
+        <div class="flag amber">
+          <span class="flag-icon">🏭</span>
+          <div class="flag-text">
+            <strong>Low Capacity Utilisation — MODERATE (-15 pts)</strong>
+            <span>Factory operating at 40% capacity per site visit. Indicates demand weakness or operational inefficiency. Reduces revenue-generating ability for repayment.</span>
+          </div>
+        </div>
+        <div class="flag amber">
+          <span class="flag-icon">📉</span>
+          <div class="flag-text">
+            <strong>Sector Headwinds — MODERATE (-10 pts)</strong>
+            <span>Indian textile sector facing 8% demand contraction. RBI has flagged sector for enhanced monitoring. Export order book vulnerable to global slowdown.</span>
+          </div>
+        </div>
+        <div class="flag green">
+          <span class="flag-icon">✅</span>
+          <div class="flag-text">
+            <strong>Strong Collateral Cover — POSITIVE (+20 pts)</strong>
+            <span>Collateral includes factory land and machinery (₹38Cr) and promoter personal property in Mumbai (₹18Cr). Total security cover of 1.12x against requested loan.</span>
+          </div>
+        </div>
+        <div class="flag green">
+          <span class="flag-icon">✅</span>
+          <div class="flag-text">
+            <strong>Clean NPA History — POSITIVE (+10 pts)</strong>
+            <span>No NPA history across existing ₹28Cr loan facilities. CIBIL Commercial Rank 4. Single 30-day delay in Q3 FY24 — not structurally concerning.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision-box">
+        <div class="decision-verdict">⚠ CONDITIONAL APPROVAL</div>
+        <div class="decision-amount">
+          RECOMMENDED LIMIT: &nbsp;<strong style="color:white;font-size:16px;">₹30 CRORE</strong> &nbsp;(vs ₹50Cr requested)<br>
+          INTEREST RATE: &nbsp;<strong style="color:white;font-size:16px;">REPO + 3.25% &nbsp;≈ 9.75% p.a.</strong><br>
+          TENURE: &nbsp;<strong style="color:white;font-size:16px;">5 years with 12-month moratorium</strong>
+        </div>
+        <div class="decision-reason">
+          "Approved ₹30Cr (60% of requested amount) at a risk premium of +3.25% over repo rate. Limit reduced due to high litigation risk (2 active cases), probable revenue inflation (16.9% GST-bank gap), and promoter character concerns. Strong collateral cover and clean repayment history prevent outright rejection. Conditions: resolve GST mismatch within 90 days, provide personal guarantee from both promoters, and submit quarterly factory utilisation reports."
+        </div>
+      </div>
+
+      <button class="btn btn-gold" onclick="goToStep(4)">
+        ▶ &nbsp;GENERATE CREDIT APPRAISAL MEMO
+      </button>
+    </div>
+
+    <!-- PANEL 4: CAM OUTPUT -->
+    <div class="panel" id="panel-4">
+      <div class="section-header">
+        <div>
+          <div class="panel-title">Credit Appraisal Memo</div>
+          <div class="panel-subtitle">AI-generated CAM — ready for credit committee review. Download as Word or PDF.</div>
+        </div>
+        <span class="section-tag">PILLAR 04</span>
+      </div>
+
+      <div class="cam-preview">
+        <div class="cam-header">
+          <div class="cam-bank-name">IndiaFirst Cooperative Bank Ltd.</div>
+          <div style="font-size:11px;color:var(--muted);margin:4px 0;">Corporate & SME Banking Division</div>
+          <div class="cam-doc-title">CREDIT APPRAISAL MEMORANDUM — CONFIDENTIAL</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;">REF: CAM/2025-26/0847 &nbsp;|&nbsp; DATE: 12 JUNE 2025 &nbsp;|&nbsp; PREPARED BY: AI ENGINE v1.0</div>
+        </div>
+
+        <div class="cam-section">
+          <div class="cam-section-title">01 — BORROWER PROFILE</div>
+          <table class="cam-table">
+            <tr><td><strong>Company Name</strong></td><td>Rajesh Textiles Pvt. Ltd.</td><td><strong>CIN</strong></td><td>U17100MH2010PTC204891</td></tr>
+            <tr><td><strong>Sector</strong></td><td>Textiles & Apparel</td><td><strong>Established</strong></td><td>2010</td></tr>
+            <tr><td><strong>Loan Request</strong></td><td>₹50 Crore (Term Loan)</td><td><strong>Purpose</strong></td><td>Working Capital + Capex</td></tr>
+            <tr><td><strong>Promoters</strong></td><td colspan="3">Rajesh Kumar (51%), Suresh Kumar Gupta (49%)</td></tr>
+          </table>
+        </div>
+
+        <div class="cam-section">
+          <div class="cam-section-title">02 — FINANCIAL SUMMARY (FY 2024-25)</div>
+          <table class="cam-table">
+            <thead><tr><th>Metric</th><th>FY23</th><th>FY24</th><th>FY25</th><th>Trend</th></tr></thead>
+            <tbody>
+              <tr><td>Revenue (₹Cr)</td><td>118</td><td>131</td><td>142</td><td>↑ +8.4%</td></tr>
+              <tr><td>EBITDA (₹Cr)</td><td>14.2</td><td>15.8</td><td>16.1</td><td>↑ Stable</td></tr>
+              <tr><td>PAT (₹Cr)</td><td>5.1</td><td>5.9</td><td>6.2</td><td>↑ +5.1%</td></tr>
+              <tr><td>Net Worth (₹Cr)</td><td>35</td><td>39</td><td>42</td><td>↑ Improving</td></tr>
+              <tr><td>Debt/Equity</td><td>1.8x</td><td>2.0x</td><td>2.1x</td><td>↓ Increasing</td></tr>
+              <tr><td>DSCR</td><td>1.31</td><td>1.24</td><td>1.18</td><td>↓ Declining</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cam-section">
+          <div class="cam-section-title">03 — FIVE Cs ASSESSMENT</div>
+          <p><strong>Character (38/100 — Weak):</strong> Promoter Suresh Kumar Gupta has prior association with a struck-off entity (Gupta Synthetics, 2021) with unpaid MSME dues. Management demonstrated evasiveness during due diligence on related-party transactions. Active GST department inquiry in progress.</p>
+          <br>
+          <p><strong>Capacity (55/100 — Moderate):</strong> DSCR has declined from 1.31 to 1.18 over 3 years, falling below the preferred threshold of 1.25x. Factory utilisation at 40% (site visit confirmed) limits near-term revenue growth. Sector headwinds may further compress margins.</p>
+          <br>
+          <p><strong>Capital (72/100 — Adequate):</strong> Net worth of ₹42Cr provides reasonable cushion. Revenue growth of 8.4% YoY is positive. However, debt/equity ratio has risen to 2.1x, indicating increased leverage risk.</p>
+          <br>
+          <p><strong>Collateral (78/100 — Strong):</strong> Factory land and machinery valued at ₹38Cr (registered charge available). Promoter personal property (Mumbai) valued at ₹18Cr. Total security cover of ~1.12x against requested amount.</p>
+          <br>
+          <p><strong>Conditions (35/100 — Weak):</strong> Indian textile sector facing structural demand contraction. RBI enhanced monitoring. Global export headwinds persist. Operating environment is unfavourable for the next 12–18 months.</p>
+        </div>
+
+        <div class="cam-section">
+          <div class="cam-section-title">04 — KEY RISK FLAGS</div>
+          <p>1. <strong>Revenue Inflation Signal:</strong> GSTR-3B declared turnover (₹142Cr) exceeds bank statement credits (₹118Cr) by 16.9% — above acceptable 10% variance threshold. Possible circular trading or unbanked revenue.</p>
+          <br>
+          <p>2. <strong>Active Litigation:</strong> 2 pending civil cases in Surat District Court — vendor payment dispute (₹85L) and labour tribunal case. Combined contingent liability may impact cash flows.</p>
+          <br>
+          <p>3. <strong>Declining Debt Service Capacity:</strong> DSCR declining trend (1.31 → 1.18) signals reduced repayment buffer. Additional loan stress may push ratio below 1.0x under adverse scenario.</p>
+        </div>
+
+        <div class="cam-section">
+          <div class="cam-section-title">05 — RECOMMENDATION</div>
+          <p>Based on the comprehensive analysis of financial statements, external research, and primary due diligence findings, the Credit Committee is recommended to <strong>conditionally approve</strong> a reduced facility of <strong>₹30 Crore</strong> (60% of requested amount) at an interest rate of <strong>Repo + 3.25% per annum</strong> for a tenure of <strong>5 years</strong> with a 12-month moratorium on principal repayment.</p>
+          <br>
+          <p>The full ₹50 Crore request is rejected primarily due to: high litigation risk, GST compliance concerns, declining DSCR, and promoter character issues identified in secondary research. The recommended ₹30Cr limit is supported by strong collateral coverage and the company's clean NPA history.</p>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center;margin-top:8px;">
+          CONDITIONS: Personal guarantees from both promoters | Quarterly utilisation reports | GST mismatch resolution within 90 days
+        </div>
+
+        <div class="verdict-stamp">
+          <div class="verdict-stamp-text">✓ CONDITIONAL APPROVAL — ₹30 CRORE @ 9.75% P.A.</div>
+          <div class="verdict-stamp-sub">AI ENGINE RECOMMENDATION — SUBJECT TO CREDIT COMMITTEE APPROVAL</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="downloadCAM()">
+          ⬇ &nbsp;DOWNLOAD AS WORD (.DOCX)
+        </button>
+        <button class="btn btn-outline" onclick="window.print()">
+          🖨 &nbsp;PRINT / SAVE AS PDF
+        </button>
+        <button class="btn btn-outline" onclick="goToStep(1)">
+          ↺ &nbsp;NEW APPRAISAL
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="sidebar-section" id="sidebar-company">
+      <div class="sidebar-title">BORROWER PROFILE</div>
+      <div class="company-profile">
+        <div class="company-name">Rajesh Textiles<br>Pvt. Ltd.</div>
+        <div class="company-meta">U17100MH2010PTC204891 &nbsp;|&nbsp; TEXTILES</div>
+        <div class="profile-row">
+          <span class="profile-key">Loan Request</span>
+          <span class="profile-val">₹50 CR</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Sector</span>
+          <span class="profile-val">Textiles</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Revenue FY25</span>
+          <span class="profile-val">₹142 CR</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Net Worth</span>
+          <span class="profile-val">₹42 CR</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">CIBIL Rank</span>
+          <span class="profile-val">4/10</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Active Cases</span>
+          <span class="profile-val" style="color:var(--red)">2 CASES</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="sidebar-score">
+      <div class="sidebar-title">OVERALL CREDIT SCORE</div>
+      <div class="overall-score-ring">
+        <div class="score-circle">
+          <div class="score-circle-inner">
+            <div class="score-big">56</div>
+            <div class="score-label">/100</div>
+          </div>
+        </div>
+        <div class="score-grade">BB — Moderate Risk</div>
+        <div class="score-desc">Conditional lending recommended.<br>Enhanced monitoring required.</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">DOCUMENTS INGESTED</div>
+      <div style="font-size:12px;">
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span>Annual Report FY25</span>
+          <span style="color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:10px;">✓ PARSED</span>
+        </div>
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span>GSTR 3B Summary</span>
+          <span style="color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:10px;">✓ PARSED</span>
+        </div>
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span>Bank Statements</span>
+          <span style="color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:10px;">✓ PARSED</span>
+        </div>
+        <div style="padding:8px 0;display:flex;justify-content:space-between;align-items:center;">
+          <span>ITR FY23-25</span>
+          <span style="color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:10px;">⚠ PENDING</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">QUICK VERDICT</div>
+      <div style="background:var(--ink);color:white;padding:20px;border-radius:2px;text-align:center;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">RECOMMENDATION</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--gold);margin-bottom:8px;">₹30 Cr</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:4px;">@ Repo + 3.25%</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.6);">5yr | 12mo moratorium</div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;color:rgba(255,255,255,0.4);line-height:1.5;">
+          Reduced from ₹50Cr due to GST gap, litigation & promoter risk
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+
+  function goToStep(n) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step').forEach(s => {
+      s.classList.remove('active');
+      if(parseInt(s.id.split('-')[2]) < n) s.classList.add('done');
+      else s.classList.remove('done');
+    });
+    document.getElementById('panel-' + n).classList.add('active');
+    document.getElementById('step-tab-' + n).classList.add('active');
+    document.getElementById('step-tab-' + n).classList.remove('done');
+    currentStep = n;
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+  }
+
+  function markUploaded(cardId, statusId, nameId, input) {
+    const card = document.getElementById(cardId);
+    card.classList.add('uploaded');
+    document.getElementById(statusId).textContent = '✓ ' + (input.files[0]?.name || 'Uploaded');
+    document.getElementById(statusId).style.display = 'block';
+  }
+
+  function runIngestor() {
+    const box = document.getElementById('processing-box');
+    box.classList.add('active');
+    document.getElementById('ingest-btn').disabled = true;
+    document.getElementById('ingest-btn').textContent = '⏳  PROCESSING...';
+
+    const steps = ['ps3','ps4','ps5','ps6'];
+    const pcts = [55, 70, 85, 100];
+    let i = 0;
+
+    function next() {
+      if(i > 0) {
+        document.getElementById(steps[i-1]).classList.remove('active');
+        document.getElementById(steps[i-1]).classList.add('done');
+        document.getElementById(steps[i-1]).querySelector('.ps-icon').textContent = '✓';
+      }
+      if(i < steps.length) {
+        document.getElementById(steps[i]).classList.add('active');
+        document.getElementById('progress-fill').style.width = pcts[i] + '%';
+        i++;
+        setTimeout(next, 900 + Math.random()*400);
+      } else {
+        document.getElementById('progress-fill').style.width = '100%';
+        setTimeout(() => { goToStep(2); }, 600);
+      }
+    }
+    next();
+  }
+
+  function addNote(text) {
+    const ta = document.getElementById('dd-notes');
+    if(ta.value && !ta.value.endsWith('\n')) ta.value += '\n';
+    ta.value += text;
+  }
+
+  function downloadCAM() {
+    // Simulate download with a text blob
+    const content = `CREDIT APPRAISAL MEMORANDUM
+IndiaFirst Cooperative Bank Ltd.
+REF: CAM/2025-26/0847 | DATE: 12 JUNE 2025
+
+BORROWER: Rajesh Textiles Pvt. Ltd.
+CIN: U17100MH2010PTC204891
+SECTOR: Textiles & Apparel
+LOAN REQUESTED: ₹50 Crore
+
+RECOMMENDATION: CONDITIONAL APPROVAL — ₹30 CRORE @ REPO + 3.25% (9.75% p.a.)
+TENURE: 5 years | 12-month principal moratorium
+
+OVERALL SCORE: 56/100 (BB — Moderate Risk)
+
+FIVE Cs SUMMARY:
+- Character: 38/100 (Weak) — Promoter risk, active GST inquiry
+- Capacity: 55/100 (Moderate) — DSCR 1.18x, declining trend
+- Capital: 72/100 (Adequate) — Net worth ₹42Cr, revenue growing
+- Collateral: 78/100 (Strong) — ₹56Cr total security cover
+- Conditions: 35/100 (Weak) — Sector headwinds, RBI monitoring
+
+KEY RISKS:
+1. GST revenue gap of 16.9% (₹24Cr unexplained)
+2. 2 active legal cases — Surat District Court
+3. Promoter character concerns — prior association with struck-off entity
+4. Factory at 40% capacity (site visit confirmed)
+
+CONDITIONS OF SANCTION:
+- Personal guarantees from both promoters
+- Quarterly factory utilisation reports
+- GST mismatch resolution within 90 days
+- Annual review clause
+
+[Full document generated by Intelli-Credit AI Engine]`;
+
+    const blob = new Blob([content], {type: 'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CAM_RajeshTextiles_2025.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Update sidebar company name dynamically
+  document.addEventListener('input', function(e) {
+    if(e.target.id === 'co-name') {
+      const v = e.target.value || 'Company Name';
+      document.querySelector('.company-name').textContent = v;
+    }
+  });
+</script>
+
+</body>
+</html>
